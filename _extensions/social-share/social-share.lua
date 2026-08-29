@@ -29,9 +29,10 @@ function Meta(m)
         share_url = pandoc.utils.stringify(m.share.permalink)
     end
     local use_runtime_url = (share_url == nil or share_url == '')
+    local post_title = ''
     if m.share.description ~= nil then
         post_title = pandoc.utils.stringify(m.share.description)
-    else
+    elseif m.title ~= nil then
         post_title = pandoc.utils.stringify(m.title)
     end
     if m.share.twitter then
