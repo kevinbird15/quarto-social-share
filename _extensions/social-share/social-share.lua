@@ -2,6 +2,7 @@ local function ensureHtmlDeps()
     quarto.doc.addHtmlDependency({
         name = 'social-share',
         version = '1.0.0',
+        scripts = { 'social-share.js' },
         stylesheets = {
             'social-share.css',
             '_extensions/quarto-ext/fontawesome/assets/css/all.min.css'
@@ -22,22 +23,28 @@ function Meta(m)
     local share_end = '</div></div>'
     local share_text = share_start
 
-    local share_url = pandoc.utils.stringify(m.share.permalink)
+    -- local share_url = pandoc.utils.stringify(m.share.permalink)
+    local share_url = ''
+    if m.share.permalink ~= nil then
+        share_url = pandoc.utils.stringify(m.share.permalink)
+    end
+    local use_runtime_url = (share_url == nil or share_url == '')
+    local post_title = ''
     if m.share.description ~= nil then
         post_title = pandoc.utils.stringify(m.share.description)
-    else
+    elseif m.title ~= nil then
         post_title = pandoc.utils.stringify(m.title)
     end
     if m.share.twitter then
         share_text = share_text ..
             '<a href="https://x.com/intent/post?url=' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             '&text=' .. post_title .. '" target="_blank" class="twitter"><i class="fa-brands fa-x-twitter fa-fw fa-lg"></i></a>'
     end
     if m.share.linkedin then
         share_text = share_text ..
             '<a href="https://www.linkedin.com/shareArticle?url=' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             '&title=' ..
             post_title .. '" target="_blank" class="linkedin"><i class="fa-brands fa-linkedin-in fa-fw fa-lg"></i></a>'
     end
@@ -46,24 +53,26 @@ function Meta(m)
             '  <a href="mailto:?subject=' ..
             post_title ..
             '&body=Check out this link:' ..
-            share_url .. '" target="_blank" class="email"><i class="fa-solid fa-envelope fa-fw fa-lg"></i></a>'
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) .. 
+            '" target="_blank" class="email"><i class="fa-solid fa-envelope fa-fw fa-lg"></i></a>'
     end
     if m.share.facebook then
         share_text = share_text ..
             '<a href="https://www.facebook.com/sharer.php?u=' ..
-            share_url .. '" target="_blank" class="facebook"><i class="fab fa-facebook-f fa-fw fa-lg"></i></a>'
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) .. 
+            '" target="_blank" class="facebook"><i class="fab fa-facebook-f fa-fw fa-lg"></i></a>'
     end
     if m.share.reddit then
         share_text = share_text ..
             '<a href="https://reddit.com/submit?url=' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             '&title=' ..
             post_title .. '" target="_blank" class="reddit">   <i class="fa-brands fa-reddit-alien fa-fw fa-lg"></i></a>'
     end
     if m.share.stumble then
         share_text = share_text ..
             '<a href="https://www.stumbleupon.com/submit?url=' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             '&title=' ..
             post_title ..
             '" target="_blank" class="stumbleupon"><i class="fa-brands fa-stumbleupon fa-fw fa-lg"></i></a>'
@@ -71,7 +80,7 @@ function Meta(m)
     if m.share.tumblr then
         share_text = share_text ..
             '<a href="https://www.tumblr.com/share/link?url=' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             '&name=' ..
             post_title .. '" target="_blank" class="tumblr"><i class="fa-brands fa-tumblr fa-fw fa-lg"></i></a>'
     end
@@ -80,13 +89,13 @@ function Meta(m)
             '<a href="javascript:void(0);" onclick="var mastodon_instance=prompt(\'Mastodon Instance / Server Name?\'); if(typeof mastodon_instance===\'string\' &amp;&amp; mastodon_instance.length){this.href=\'https://\'+mastodon_instance+\'/share?text=' ..
             post_title ..
             ' ' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             '\'}else{return false;}" target="_blank" class="mastodon"><i class="fa-brands fa-mastodon fa-fw fa-lg"></i></a>'
     end
     if m.share.bsky then
         share_text = share_text ..
             '<a href="https://bsky.app/intent/compose?text=' ..
-            share_url ..
+            (use_runtime_url and '__SOCIAL_SHARE_URL__' or share_url) ..
             ' ' ..
             post_title ..
             '" target="_blank" class="bsky"><i class="fa-brands fa-bluesky"></i></a>'
